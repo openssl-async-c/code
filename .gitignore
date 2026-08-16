@@ -18,4 +18,6 @@ certs/server.crt
 certs/server.key
 /server.crt
 /server.key
-series
+
+# article drafts (not published with the companion code)
+series/
