@@ -1,0 +1,21 @@
+# built binaries and objects
+**/tcp_server
+**/tcp_client
+**/tls_server
+**/tls_client
+**/epoll_tcp_server
+**/epoll_tcp_client
+**/epoll_tls_server
+**/epoll_tls_client
+**/libuv_tcp_server
+**/libuv_tcp_client
+**/libuv_tls_server
+**/libuv_tls_client
+common/*.o
+
+# generated test material
+certs/server.crt
+certs/server.key
+/server.crt
+/server.key
+series
