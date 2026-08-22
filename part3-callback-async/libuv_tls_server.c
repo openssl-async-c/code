@@ -58,17 +58,51 @@ int do_tls_shutdown(SSL *ssl) {
 
 void after_write(uv_write_t *req, int status) {
     context *client = req->data;
-    free(req);     do_tls_shutdown(client->ssl);
+    free(req);
+    do_tls_shutdown(client->ssl);
     uv_shutdown(&client->shutdown, (uv_stream_t*)&client->client, on_shutdown);
 }
- typedef struct flush_tls_callback_type {     void *data;     void (*callback)(context *client, int status);     char *buffer; } flush_tls_callback_type; void flush_tls_callback(uv_write_t* req, int status) {     flush_tls_callback_type *ftct = req->data;     free(req);     free(ftct->buffer);     if (ftct->callback) {         ftct->callback(ftct->data, status);     }     free(ftct); } 
-void flush_tls_write(context *client, void *cb) {     char buffer[EVENT_BUFFER];     int bytes;     while ((bytes = BIO_read(client->wbio, buffer, sizeof(buffer))) > 0) {         char *out = malloc(bytes);         memcpy(out, buffer, bytes);         uv_buf_t write_buffer;         write_buffer = uv_buf_init(out, bytes);         uv_write_t *write_req = malloc(sizeof(*write_req));         flush_tls_callback_type *ftct = malloc(sizeof(*ftct));         write_req->data = ftct;         ftct->data = client;         ftct->callback = cb;         ftct->buffer = out;         uv_write(write_req, (uv_stream_t*)&client->client, &write_buffer, 1, flush_tls_callback);     } } 
+
+typedef struct flush_tls_callback_type {
+    void *data;
+    void (*callback)(context *client, int status);
+    char *buffer;
+} flush_tls_callback_type;
+
+void flush_tls_callback(uv_write_t* req, int status) {
+    flush_tls_callback_type *ftct = req->data;
+    free(req);
+    free(ftct->buffer);
+    if (ftct->callback) {
+        ftct->callback(ftct->data, status);
+    }
+    free(ftct);
+}
+
+void flush_tls_write(context *client, void *cb) {
+    char buffer[EVENT_BUFFER];
+    int bytes;
+    while ((bytes = BIO_read(client->wbio, buffer, sizeof(buffer))) > 0) {
+        char *out = malloc(bytes);
+        memcpy(out, buffer, bytes);
+        uv_buf_t write_buffer = uv_buf_init(out, bytes);
+        uv_write_t *write_req = malloc(sizeof(*write_req));
+        flush_tls_callback_type *ftct = malloc(sizeof(*ftct));
+        write_req->data = ftct;
+        ftct->data = client;
+        ftct->callback = cb;
+        ftct->buffer = out;
+        uv_write(write_req, (uv_stream_t*)&client->client, &write_buffer, 1, flush_tls_callback);
+    }
+}
 
 int do_tls_handshake_server(context *client) {
     if (!SSL_is_init_finished(client->ssl)) {
         int r = SSL_accept(client->ssl);
 
-        if (r == 1) {             flush_tls_write(client, NULL);             return 1;
+        if (r == 1) {
+            flush_tls_write(client, NULL);
+            return 1;
         }
         else if (r < 1) {
             int err = SSL_get_error(client->ssl, r);
@@ -111,7 +145,9 @@ void on_read(uv_stream_t *stream, ssize_t nread, const uv_buf_t *buf) {
                 // there is data in buffer of size “buffer_size”
             } else {
                 int err = SSL_get_error(client->ssl, buffer_size);
-                if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {                     ERR_print_errors_fp(stderr);                     do_tls_shutdown(client->ssl);
+                if (err != SSL_ERROR_WANT_READ && err != SSL_ERROR_WANT_WRITE) {
+                    ERR_print_errors_fp(stderr);
+                    do_tls_shutdown(client->ssl);
                     uv_shutdown(&client->shutdown, stream, on_shutdown);
                 }
             }

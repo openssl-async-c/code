@@ -39,7 +39,8 @@ void after_write(uv_write_t *req, int status) {
 
 void on_read(uv_stream_t *stream, ssize_t nread, const uv_buf_t *buf) {
     context *client = stream->data;
-    if (nread > 0) {         // there is data in buf of size ‘nread’
+    if (nread > 0) {
+        // there is data in buf of size ‘nread’
         uv_buf_t wrbuf = uv_buf_init(RESPONSE, strlen(RESPONSE));
         uv_write_t *write_req = malloc(sizeof(uv_write_t));
         write_req->data = client;

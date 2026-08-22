@@ -43,7 +43,8 @@ void on_read(uv_stream_t *stream, ssize_t nread, const uv_buf_t *buf) {
         printf("[+] READ completed\n");
         printf("Response:\n%.*s\n", (int)nread, buf->base);
         uv_shutdown(&client->shutdown, stream, on_shutdown);
-    } else if (nread == UV_EOF) {         printf("[-] EOF\n");
+    } else if (nread == UV_EOF) {
+        printf("[-] EOF\n");
         uv_shutdown(&client->shutdown, stream, on_shutdown);
     } else {
         printf("[-] READ completed\n");

@@ -79,7 +79,8 @@ void alloc_buffer(uv_handle_t *handle, size_t suggested_size, uv_buf_t *buf) {
 void on_disconnect(uv_handle_t *handle) {
     context *client = handle->data;
     printf("[+] TCP disconnected\n");
-    uv_sleep(1000);     SSL_free(client->ssl);
+    uv_sleep(1000);
+    SSL_free(client->ssl);
     do_connect(client);
 }
 
@@ -100,7 +101,8 @@ int do_tls_handshake_client(context *client) {
         int r = SSL_connect(client->ssl);
 
         if (r == 1) {
-            printf("[+] SSL handshake completed\n");             flush_tls_write(client, NULL);
+            printf("[+] SSL handshake completed\n");
+            flush_tls_write(client, NULL);
             return 1;
         }
         else if (r < 1) {
@@ -172,7 +174,8 @@ void on_read(uv_stream_t* stream, ssize_t nread, const uv_buf_t* buf)
             uv_close((uv_handle_t*) stream, on_disconnect);
         }
 
-    } else if (nread == UV_EOF) {         printf("[-] EOF\n");
+    } else if (nread == UV_EOF) {
+        printf("[-] EOF\n");
         uv_shutdown(&client->shutdown, stream, on_shutdown);
     } else {
         printf("[-] READ completed\n");
